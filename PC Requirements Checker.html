@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpecCheck TR | PC Sistem Gereksinimleri Kontrol Aracı</title>
+    <meta name="description" content="Bilgisayarım bu oyunu kaldırır mı? İşlemci, ekran kartı ve RAM bilgilerinizi girerek güncel oyunlar için sistem gereksinimi ve tahmini FPS analizi yapın.">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#070b14',
+                            900: '#0d1321',
+                            800: '#151e32',
+                            700: '#1e293b',
+                        },
+                        brand: {
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Özel Kaydırma Çubuğu ve İnce Animasyonlar */
+        body {
+            background-color: #070b14;
+            color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .select-dark {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeSlideUp 0.45s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 min-h-screen flex flex-col">
+
+    <!-- Bildirim (Toast) Konteyneri -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Üst Navigasyon Çubuğu -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-dark-950/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Marka Logosu -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-lg tracking-tight text-white leading-none">SpecCheck<span class="text-sky-400">TR</span></span>
+                    <span class="text-[10px] uppercase tracking-widest text-slate-400 font-medium">PC Performans Analizi</span>
+                </div>
+            </a>
+
+            <!-- Masaüstü Menü -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#checker" class="hover:text-sky-400 transition-colors">Sistem Testi</a>
+                <a href="#popular-games" class="hover:text-sky-400 transition-colors">Popüler Oyunlar</a>
+                <a href="#get4games-partner" class="hover:text-sky-400 transition-colors">Oyun Rehberleri</a>
+                <a href="#how-it-works" class="hover:text-sky-400 transition-colors">Nasıl Çalışır?</a>
+            </nav>
+
+            <!-- Sağ Aksiyon Butonu -->
+            <div class="flex items-center gap-3">
+                <a href="https://get4games.com" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700/80 transition-all">
+                    <span>get4games.com</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+                <!-- Mobil Menü Butonu -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800 transition-colors" aria-label="Menüyü Aç">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil Menü Paneli -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-dark-900 px-4 py-4 space-y-2">
+            <a href="#checker" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">Sistem Testi</a>
+            <a href="#popular-games" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">Popüler Oyunlar</a>
+            <a href="#get4games-partner" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">Oyun Rehberleri</a>
+            <a href="#how-it-works" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800">Nasıl Çalışır?</a>
+            <a href="https://get4games.com" target="_blank" rel="noopener" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-400 bg-sky-500/10 border border-sky-500/20">get4games.com'u Ziyaret Et &rarr;</a>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-grow">
+
+        <!-- Hero Bölümü -->
+        <section class="pt-12 pb-8 sm:pt-16 sm:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-300 text-xs font-semibold mb-6">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>2026 Güncel Donanım ve Oyun Veritabanı</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-4xl mx-auto leading-tight">
+                Bilgisayarın Bu Oyunu <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400">Kaldırır Mı?</span>
+            </h1>
+            <p class="mt-4 sm:mt-6 text-slate-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+                İşlemci, ekran kartı ve bellek özelliklerini seçerek saniyeler içinde minimum ve önerilen sistem gereksinimlerini karşılaştır, tahmini FPS değerlerini anında öğren.
+            </p>
+        </section>
+
+        <!-- Ana Sistem Gereksinimi Kontrol Aracı -->
+        <section id="checker" class="px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto pb-16">
+            <div class="glass-card rounded-3xl p-5 sm:p-8 lg:p-10 shadow-2xl shadow-black/50">
+                
+                <!-- Üst Kontrol Başlığı ve Otomatik Tarama -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm font-bold">1</span>
+                            Oyun ve Donanım Bilgilerini Seç
+                        </h2>
+                        <p class="text-sm text-slate-400 mt-1">Donanımını manuel seçebilir veya tarayıcı üzerinden otomatik algılatabilirsin.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="api-settings-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-sm font-semibold transition-all active:scale-95">
+                            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span>API Ayarları</span>
+                            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-400" title="Canlı API Aktif"></span>
+                        </button>
+                        <button id="auto-detect-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-sm font-semibold transition-all active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+                            </svg>
+                            Sistemimi Otomatik Algıla
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Otomatik Algılama Bilgi Bandı (Gizli Başlar) -->
+                <div id="detect-banner" class="hidden mt-5 p-4 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-xs sm:text-sm text-sky-200 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-sky-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div id="detect-banner-text"></div>
+                </div>
+
+                <!-- Form Alanları -->
+                <form id="checker-form" class="mt-6 space-y-6">
+                    <!-- Canlı API Destekli Oyun Arama ve Seçimi -->
+                    <div class="relative">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label for="game-search-input" class="block text-sm font-semibold text-slate-200">
+                                Test Etmek İstediğin Oyunu Ara <span class="text-xs font-normal text-sky-400">(50.000+ Oyun • Canlı API)</span>
+                            </label>
+                            <span id="active-api-label" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                                Canlı Arama: CheapShark + Veritabanı
+                            </span>
+                        </div>
+
+                        <!-- Arama Kutusu -->
+                        <div class="relative">
+                            <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                            </div>
+                            <input id="game-search-input" type="text" autocomplete="off" placeholder="Oyun adı yazın... (Örn: Witcher 3, Hogwarts Legacy, Forza, GTA, FIFA...)" class="select-dark w-full rounded-2xl border border-slate-700/80 pl-11 pr-12 py-3.5 text-sm sm:text-base font-medium placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all">
+                            <div id="search-spinner" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center">
+                                <svg class="animate-spin h-5 w-5 text-sky-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Canlı Arama Sonuçları Açılır Listesi -->
+                        <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-2 z-30 max-h-80 overflow-y-auto rounded-2xl bg-slate-900/98 border border-slate-700/90 shadow-2xl shadow-black/70 divide-y divide-slate-800/80 backdrop-blur-xl">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+
+                        <!-- Seçili Oyun Önizleme Kartı -->
+                        <div id="selected-game-card" class="mt-3 p-3.5 rounded-2xl bg-dark-950/75 border border-sky-500/30 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img id="selected-game-thumb" src="https://placehold.co/96x54/0f172a/38bdf8?text=PC" onerror="this.onerror=null;this.src='https://placehold.co/96x54/0f172a/38bdf8?text=GAME';" alt="Seçili Oyun" class="w-16 h-10 sm:w-20 sm:h-11 rounded-xl object-cover border border-slate-700/70 shrink-0 bg-slate-900">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span id="selected-game-title" class="font-display font-bold text-sm sm:text-base text-white truncate">Cyberpunk 2077: Phantom Liberty</span>
+                                        <span id="selected-game-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/25">Doğrulanmış</span>
+                                    </div>
+                                    <p id="selected-game-meta" class="text-xs text-slate-400 truncate mt-0.5">RPG / Açık Dünya • 2023</p>
+                                </div>
+                            </div>
+                            <span class="hidden sm:inline-flex text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg shrink-0">Teste Hazır</span>
+                        </div>
+
+                        <!-- Hızlı Oyun Seçim Etiketleri -->
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-slate-500 font-medium mr-1">Hızlı Seçim:</span>
+                            <button type="button" data-quick-game="cyberpunk2077" class="quick-game-btn px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700/60 transition-colors">Cyberpunk 2077</button>
+                            <button type="button" data-quick-game="gtav" class="quick-game-btn px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700/60 transition-colors">GTA V</button>
+                            <button type="button" data-quick-game="rdr2" class="quick-game-btn px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700/60 transition-colors">RDR 2</button>
+                            <button type="button" data-quick-game="witcher3" class="quick-game-btn px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700/60 transition-colors">The Witcher 3</button>
+                            <button type="button" data-quick-game="hogwarts" class="quick-game-btn px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700/60 transition-colors">Hogwarts Legacy</button>
+                            <button type="button" data-quick-game="valorant" class="quick-game-btn px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700/60 transition-colors">Valorant</button>
+                            <button type="button" data-quick-game="wukong" class="quick-game-btn px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700/60 transition-colors">Black Myth: Wukong</button>
+                        </div>
+                    </div>
+
+                    <!-- Donanım Seçim Izgarası -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- İşlemci (CPU) -->
+                        <div>
+                            <label for="cpu-select" class="block text-sm font-semibold text-slate-200 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+                                İşlemci (CPU)
+                            </label>
+                            <select id="cpu-select" class="select-dark w-full rounded-2xl border border-slate-700/80 px-4 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all cursor-pointer">
+                                <!-- JS ile doldurulacak -->
+                            </select>
+                        </div>
+
+                        <!-- Ekran Kartı (GPU) -->
+                        <div>
+                            <label for="gpu-select" class="block text-sm font-semibold text-slate-200 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                Ekran Kartı (GPU)
+                            </label>
+                            <select id="gpu-select" class="select-dark w-full rounded-2xl border border-slate-700/80 px-4 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all cursor-pointer">
+                                <!-- JS ile doldurulacak -->
+                            </select>
+                        </div>
+
+                        <!-- Bellek (RAM) -->
+                        <div>
+                            <label for="ram-select" class="block text-sm font-semibold text-slate-200 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                                Bellek (RAM)
+                            </label>
+                            <select id="ram-select" class="select-dark w-full rounded-2xl border border-slate-700/80 px-4 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all cursor-pointer">
+                                <option value="4">4 GB RAM</option>
+                                <option value="8">8 GB RAM</option>
+                                <option value="12">12 GB RAM</option>
+                                <option value="16" selected>16 GB RAM</option>
+                                <option value="32">32 GB RAM</option>
+                                <option value="64">64 GB+ RAM</option>
+                            </select>
+                        </div>
+
+                        <!-- Depolama Alanı -->
+                        <div>
+                            <label for="storage-select" class="block text-sm font-semibold text-slate-200 mb-2 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+                                Boş Depolama Alanı
+                            </label>
+                            <select id="storage-select" class="select-dark w-full rounded-2xl border border-slate-700/80 px-4 py-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all cursor-pointer">
+                                <option value="30">30 GB Boş Alan (HDD/SSD)</option>
+                                <option value="60">60 GB Boş Alan (SSD)</option>
+                                <option value="100">100 GB Boş Alan (SSD)</option>
+                                <option value="150" selected>150 GB+ Boş Alan (NVMe SSD)</option>
+                                <option value="250">250 GB+ Boş Alan (NVMe SSD)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Hazır PC Profilleri ve Test Butonu -->
+                    <div class="pt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-t border-slate-800/80">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-slate-400 font-medium">Hazır PC Profili:</span>
+                            <button type="button" data-preset="low" class="preset-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 transition-colors">Ofis / Giriş</button>
+                            <button type="button" data-preset="mid" class="preset-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 transition-colors">Orta Seviye Oyuncu</button>
+                            <button type="button" data-preset="high" class="preset-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 transition-colors">Üst Düzey RTX</button>
+                        </div>
+                        <button type="submit" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-base shadow-lg shadow-sky-500/25 transition-all active:scale-[0.98]">
+                            <span>Uyumluluğu Test Et</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Dinamik Sonuç Paneli -->
+                <div id="results-panel" class="hidden mt-10 pt-8 border-t border-slate-800 animate-fade-up">
+                    <!-- Genel Durum Özeti -->
+                    <div id="verdict-card" class="rounded-3xl p-6 sm:p-8 border flex flex-col lg:flex-row items-center justify-between gap-6">
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-5">
+                            <!-- Dairesel Skor Göstergesi -->
+                            <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                                <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="42" stroke="rgba(148,163,184,0.15)" stroke-width="9" fill="none"/>
+                                    <circle id="score-ring" cx="50" cy="50" r="42" stroke="#38bdf8" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="transition-all duration-1000 ease-out"/>
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span id="score-value" class="font-display text-2xl font-bold text-white">0%</span>
+                                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Uyum</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div id="verdict-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2"></div>
+                                <h3 id="verdict-title" class="font-display text-2xl sm:text-3xl font-bold text-white"></h3>
+                                <p id="verdict-desc" class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl"></p>
+                            </div>
+                        </div>
+
+                        <!-- Tahmini FPS Kartları -->
+                        <div class="grid grid-cols-3 gap-2.5 w-full lg:w-auto shrink-0">
+                            <div class="bg-dark-950/70 border border-slate-800 rounded-2xl p-3.5 text-center">
+                                <span class="block text-[11px] font-medium text-slate-400">1080p Orta</span>
+                                <span id="fps-1080-med" class="font-display text-xl sm:text-2xl font-bold text-sky-400 mt-0.5 block">--</span>
+                                <span class="text-[10px] text-slate-500">Tahmini FPS</span>
+                            </div>
+                            <div class="bg-dark-950/70 border border-slate-800 rounded-2xl p-3.5 text-center">
+                                <span class="block text-[11px] font-medium text-slate-400">1080p Yüksek</span>
+                                <span id="fps-1080-high" class="font-display text-xl sm:text-2xl font-bold text-indigo-400 mt-0.5 block">--</span>
+                                <span class="text-[10px] text-slate-500">Tahmini FPS</span>
+                            </div>
+                            <div class="bg-dark-950/70 border border-slate-800 rounded-2xl p-3.5 text-center">
+                                <span class="block text-[11px] font-medium text-slate-400">1440p Yüksek</span>
+                                <span id="fps-1440-high" class="font-display text-xl sm:text-2xl font-bold text-emerald-400 mt-0.5 block">--</span>
+                                <span class="text-[10px] text-slate-500">Tahmini FPS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bileşen Bazlı Detaylı Karşılaştırma -->
+                    <div class="mt-6">
+                        <h4 class="font-display text-lg font-bold text-white mb-4 flex items-center justify-between">
+                            <span>Bileşen Bazlı Performans Analizi</span>
+                            <button id="copy-result-btn" type="button" class="text-xs font-semibold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-1.5 rounded-xl border border-sky-500/20 transition-colors">
+                                Sonucu Kopyala
+                            </button>
+                        </h4>
+                        <div id="component-breakdown" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                    </div>
+
+                    <!-- Resmi API Ham Gereksinimler Kutusu (RAWG API Kullanıldığında Gösterilir) -->
+                    <div id="raw-api-specs-box" class="hidden mt-5 p-5 rounded-2xl bg-dark-950/80 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-sky-400">API'den Alınan Resmi PC Sistem Gereksinimleri</h5>
+                            <span class="text-[11px] text-slate-500">Kaynak: RAWG.io</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300 leading-relaxed">
+                            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                                <span class="block font-bold text-amber-300 mb-1.5">Minimum (Resmi)</span>
+                                <p id="raw-min-text" class="whitespace-pre-line text-slate-400"></p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                                <span class="block font-bold text-emerald-300 mb-1.5">Önerilen (Resmi)</span>
+                                <p id="raw-rec-text" class="whitespace-pre-line text-slate-400"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sonuç İçi Doğal Optimizasyon & get4games.com Önerisi -->
+                    <div class="mt-6 p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-bold text-white">Daha Yüksek FPS ve Detaylı Oyun İncelemeleri Mi Arıyorsun?</h5>
+                                <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                                    <span id="contextual-game-name" class="font-semibold text-sky-300">Bu oyun</span> için en iyi grafik ayarları, performans optimizasyon rehberleri ve güncel oyun haberleri için 
+                                    <a href="https://get4games.com" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 underline decoration-sky-400/40 underline-offset-4 font-semibold">get4games.com</a> adresini ziyaret edebilirsin.
+                                </p>
+                            </div>
+                        </div>
+                        <a href="https://get4games.com" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors">
+                            <span>Rehberleri İncele</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Popüler Oyunlar Hızlı Kontrol Bölümü -->
+        <section id="popular-games" class="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Oyun Kütüphanesi</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Popüler Oyunları Hızlı Test Et</h2>
+                </div>
+                <p class="text-sm text-slate-400 max-w-md">
+                    Aşağıdaki oyunlardan birini seçerek sisteminin minimum ve önerilen gereksinimleri karşılayıp karşılamadığını anında gör.
+                </p>
+            </div>
+
+            <div id="popular-games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- Doğal İş Ortağı ve İçerik Tanıtım Bölümü: get4games.com -->
+        <section id="get4games-partner" class="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="relative overflow-hidden rounded-3xl border border-sky-500/20 bg-gradient-to-br from-slate-900 via-dark-900 to-indigo-950/60 p-6 sm:p-10 lg:p-12 shadow-2xl">
+                <!-- Dekoratif Arka Plan Parlaması -->
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Sol Tanıtım Metni -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            <span>Önerilen Oyun Kaynağı</span>
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
+                            Oyun Dünyasının Nabzını <a href="https://get4games.com" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 transition-colors">get4games.com</a> ile Tutun
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Sistem gereksinimlerini kontrol ettikten sonraki adım, oyun deneyiminizi en üst seviyeye taşımaktır. <a href="https://get4games.com" target="_blank" rel="noopener" class="text-white font-semibold underline decoration-sky-400/50 underline-offset-4 hover:text-sky-300">Get4Games</a>; yeni çıkan PC oyunlarının kapsamlı incelemelerini, düşük ve orta seviye sistemler için FPS artırma kılavuzlarını, donanım önerilerini ve güncel oyun haberlerini tek bir çatı altında sunar.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <a href="https://get4games.com" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white hover:bg-sky-50 text-slate-950 font-bold text-sm shadow-lg transition-all active:scale-95">
+                                <span>get4games.com'u Keşfet</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                            </a>
+                            <span class="text-xs text-slate-400">Ücretsiz rehberler, güncel haberler ve oyun analizleri.</span>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Özellik Kartları -->
+                    <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+                        <div class="p-4 rounded-2xl bg-dark-950/65 border border-slate-800/90 flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Detaylı Oyun İncelemeleri</h3>
+                                <p class="text-xs text-slate-400 mt-1">Satın almadan önce oyunların hikaye, grafik ve performans analizlerini okuyun.</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-dark-950/65 border border-slate-800/90 flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">FPS & Grafik Optimizasyonu</h3>
+                                <p class="text-xs text-slate-400 mt-1">Donanımınızdan maksimum verim almak için test edilmiş ayar rehberlerine ulaşın.</p>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-dark-950/65 border border-slate-800/90 flex items-start gap-3.5 sm:col-span-2 lg:col-span-1">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Güncel Oyun Haberleri ve Fırsatlar</h3>
+                                <p class="text-xs text-slate-400 mt-1">Ücretsiz oyun kampanyalarını ve sektördeki son gelişmeleri kaçırmayın.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nasıl Çalışır Bölümü -->
+        <section id="how-it-works" class="py-12 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Analiz Metodolojisi</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Sistem Uyumluluğu Nasıl Hesaplanır?</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card rounded-3xl p-6">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center font-display font-bold text-lg mb-4">01</div>
+                    <h3 class="font-display text-lg font-bold text-white">Donanım Puanlaması</h3>
+                    <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                        Seçtiğiniz işlemci ve ekran kartı, gerçek oyun benchmark verilerine dayanan performans katmanlarına göre puanlanır.
+                    </p>
+                </div>
+                <div class="glass-card rounded-3xl p-6">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center font-display font-bold text-lg mb-4">02</div>
+                    <h3 class="font-display text-lg font-bold text-white">Darboğaz ve Eşleşme Kontrolü</h3>
+                    <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                        CPU, GPU, RAM ve depolama kapasiteniz oyunun resmi minimum ve önerilen değerleriyle ayrı ayrı karşılaştırılır.
+                    </p>
+                </div>
+                <div class="glass-card rounded-3xl p-6">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-display font-bold text-lg mb-4">03</div>
+                    <h3 class="font-display text-lg font-bold text-white">Tahmini FPS & Yükseltme Önerisi</h3>
+                    <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                        1080p ve 1440p çözünürlükler için ortalama kare hızları hesaplanır; eksik kalan bileşenler için net yükseltme önerileri sunulur.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="border-t border-slate-800/80 bg-dark-950/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                            </svg>
+                        </div>
+                        <span class="font-display font-bold text-lg text-white">SpecCheck<span class="text-sky-400">TR</span></span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-3 leading-relaxed">
+                        PC oyuncuları için hızlı, modern ve güvenilir sistem gereksinimi karşılaştırma aracı.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Hızlı Bağlantılar</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#checker" class="hover:text-sky-400 transition-colors">Sistem Gereksinimi Testi</a></li>
+                        <li><a href="#popular-games" class="hover:text-sky-400 transition-colors">Popüler PC Oyunları</a></li>
+                        <li><a href="#how-it-works" class="hover:text-sky-400 transition-colors">Nasıl Çalışır?</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Oyun Portalı & İş Ortağı</h4>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-3">
+                        En yeni PC oyun rehberleri, performans incelemeleri ve oyun dünyasından son haberler için:
+                    </p>
+                    <a href="https://get4games.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-400 hover:text-sky-300 transition-colors">
+                        <span>Get4Games - Oyun Haberleri ve Rehberler</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <p>&copy; 2026 SpecCheck TR. Tüm hakları saklıdır.</p>
+                <p>Tahmini FPS değerleri ortalama donanım kıyaslamalarına dayanmaktadır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- API Ayarları Modalı (RAWG.io Opsiyonel Anahtar) -->
+    <div id="api-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl max-w-lg w-full p-6 sm:p-7 border border-slate-700 shadow-2xl animate-fade-up">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-white">Canlı Oyun API Ayarları</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Oyun arama motorunu yapılandırın</p>
+                </div>
+                <button id="close-api-modal-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Kapat">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4 text-sm text-slate-300">
+                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs leading-relaxed text-emerald-200">
+                    <strong class="text-emerald-300 block mb-1">Anahtarsız Canlı Arama Aktif (CheapShark API)</strong>
+                    Herhangi bir API anahtarı girmeden 50.000+ PC oyununu anında arayabilir ve akıllı gereksinim tahmini ile test edebilirsiniz.
+                </div>
+
+                <div>
+                    <label for="rawg-api-key-input" class="block text-xs font-semibold text-slate-200 mb-1.5">
+                        RAWG.io API Anahtarı <span class="text-slate-400 font-normal">(İsteğe Bağlı — 500.000+ Oyun & Resmi Gereksinimler)</span>
+                    </label>
+                    <input id="rawg-api-key-input" type="password" placeholder="Örn: a1b2c3d4e5f6..." class="select-dark w-full rounded-xl border border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <p class="text-[11px] text-slate-400 mt-1.5">
+                        Ücretsiz API anahtarınızı <a href="https://rawg.io/apidocs" target="_blank" rel="noopener" class="text-sky-400 hover:underline">rawg.io/apidocs</a> üzerinden alabilirsiniz. Anahtar yalnızca kendi tarayıcınızda (localStorage) saklanır.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-end gap-2.5">
+                <button id="clear-api-key-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 border border-slate-700 transition-colors">
+                    Anahtarı Temizle
+                </button>
+                <button id="save-api-key-btn" type="button" class="px-5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition-colors">
+                    Kaydet ve Kullan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Uygulama Mantığı ve Veritabanı -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                // =========================================================================
+                // 1. DONANIM VERİTABANI (CPU & GPU Performans Puanları)
+                // =========================================================================
+                const CPUS = [
+                    { id: 'i3-10100', name: 'Intel Core i3-10100F / AMD Ryzen 3 3100', score: 35, tier: 'Giriş Seviye' },
+                    { id: 'i5-8400', name: 'Intel Core i5-8400 / AMD Ryzen 5 2600', score: 42, tier: 'Giriş-Orta' },
+                    { id: 'i5-10400', name: 'Intel Core i5-10400F / AMD Ryzen 5 3600', score: 55, tier: 'Orta Seviye' },
+                    { id: 'i5-12400', name: 'Intel Core i5-12400F / AMD Ryzen 5 5600X', score: 72, tier: 'Oyuncu Orta-Üst' },
+                    { id: 'r5-7600', name: 'Intel Core i5-13600K / AMD Ryzen 5 7600X', score: 82, tier: 'Yüksek Performans' },
+                    { id: 'i7-13700', name: 'Intel Core i7-13700K / AMD Ryzen 7 7800X3D', score: 90, tier: 'Üst Düzey' },
+                    { id: 'i9-14900', name: 'Intel Core i9-14900K / AMD Ryzen 9 9950X', score: 100, tier: 'Amiral Gemisi' }
+                ];
+
+                const GPUS = [
+                    { id: 'igpu', name: 'Intel UHD / Iris Xe / AMD Vega 8 (Dahili)', score: 18, tier: 'Dahili Grafik' },
+                    { id: 'gtx1050ti', name: 'NVIDIA GTX 1050 Ti / AMD RX 560 (4GB)', score: 30, tier: 'Giriş Seviye' },
+                    { id: 'gtx1650', name: 'NVIDIA GTX 1650 / AMD RX 570 (4GB)', score: 38, tier: 'Giriş-Orta' },
+                    { id: 'gtx1660s', name: 'NVIDIA GTX 1660 Super / AMD RX 5600 XT (6GB)', score: 50, tier: 'Orta Seviye' },
+                    { id: 'rtx2060', name: 'NVIDIA RTX 2060 / AMD RX 6600 (8GB)', score: 58, tier: '1080p Oyuncu' },
+                    { id: 'rtx3060', name: 'NVIDIA RTX 3060 / AMD RX 6650 XT (12GB)', score: 68, tier: '1080p Yüksek' },
+                    { id: 'rtx4060', name: 'NVIDIA RTX 4060 / AMD RX 7600 XT (8-16GB)', score: 76, tier: '1080p/1440p' },
+                    { id: 'rtx4070', name: 'NVIDIA RTX 4070 Super / AMD RX 7800 XT', score: 86, tier: '1440p Ultra' },
+                    { id: 'rtx4080', name: 'NVIDIA RTX 4080 Super / AMD RX 7900 XTX', score: 95, tier: '4K Oyuncu' },
+                    { id: 'rtx4090', name: 'NVIDIA RTX 4090 / RTX 5090 (24GB+)', score: 100, tier: 'Amiral Gemisi' }
+                ];
+
+                // =========================================================================
+                // 2. GENİŞLETİLMİŞ YEREL OYUN VERİTABANI (Doğrulanmış Popüler Oyunlar)
+                // =========================================================================
+                const GAMES = [
+                    {
+                        id: 'cyberpunk2077',
+                        title: 'Cyberpunk 2077: Phantom Liberty',
+                        genre: 'RPG / Açık Dünya',
+                        year: '2023',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/capsule_231x87.jpg',
+                        min: { cpu: 55, gpu: 50, ram: 12, storage: 70, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'GTX 1660 Super / RX 5600 XT' },
+                        rec: { cpu: 72, gpu: 68, ram: 16, storage: 70, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 3060 / RX 6650 XT' },
+                        baseFps: 72,
+                        accent: 'from-amber-500 to-rose-600'
+                    },
+                    {
+                        id: 'wukong',
+                        title: 'Black Myth: Wukong',
+                        genre: 'Aksiyon RPG',
+                        year: '2024',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2358720/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 50, ram: 16, storage: 130, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1660 Super / RX 5700' },
+                        rec: { cpu: 72, gpu: 76, ram: 16, storage: 130, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 4060 / RX 7600 XT' },
+                        baseFps: 65,
+                        accent: 'from-orange-500 to-amber-700'
+                    },
+                    {
+                        id: 'rdr2',
+                        title: 'Red Dead Redemption 2',
+                        genre: 'Açık Dünya / Macera',
+                        year: '2019',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1174180/capsule_231x87.jpg',
+                        min: { cpu: 35, gpu: 38, ram: 8, storage: 150, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 55, gpu: 58, ram: 16, storage: 150, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 84,
+                        accent: 'from-red-600 to-rose-800'
+                    },
+                    {
+                        id: 'gtav',
+                        title: 'Grand Theft Auto V (Enhanced)',
+                        genre: 'Aksiyon / Açık Dünya',
+                        year: '2025',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/271590/capsule_231x87.jpg',
+                        min: { cpu: 35, gpu: 30, ram: 8, storage: 110, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1050 Ti / RX 560' },
+                        rec: { cpu: 55, gpu: 58, ram: 16, storage: 110, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 105,
+                        accent: 'from-emerald-500 to-teal-700'
+                    },
+                    {
+                        id: 'witcher3',
+                        title: 'The Witcher 3: Wild Hunt (Next-Gen)',
+                        genre: 'RPG / Fantastik',
+                        year: '2022',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/292030/capsule_231x87.jpg',
+                        min: { cpu: 35, gpu: 38, ram: 8, storage: 50, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 55, gpu: 68, ram: 16, storage: 50, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 3060 / RX 6650 XT' },
+                        baseFps: 88,
+                        accent: 'from-slate-500 to-red-700'
+                    },
+                    {
+                        id: 'hogwarts',
+                        title: 'Hogwarts Legacy',
+                        genre: 'Aksiyon RPG',
+                        year: '2023',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/990080/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 38, ram: 16, storage: 85, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 72, gpu: 68, ram: 16, storage: 85, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 3060 / RX 6650 XT' },
+                        baseFps: 78,
+                        accent: 'from-indigo-500 to-purple-700'
+                    },
+                    {
+                        id: 'valorant',
+                        title: 'Valorant',
+                        genre: 'Taktiksel FPS',
+                        year: '2020',
+                        thumb: 'https://placehold.co/231x87/1e1b4b/f43f5e?text=VALORANT',
+                        min: { cpu: 35, gpu: 18, ram: 4, storage: 30, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'Intel UHD / Vega 8' },
+                        rec: { cpu: 42, gpu: 38, ram: 8, storage: 30, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        baseFps: 240,
+                        accent: 'from-rose-500 to-pink-700'
+                    },
+                    {
+                        id: 'cs2',
+                        title: 'Counter-Strike 2',
+                        genre: 'Rekabetçi FPS',
+                        year: '2023',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/capsule_231x87.jpg',
+                        min: { cpu: 35, gpu: 30, ram: 8, storage: 85, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1050 Ti / RX 560' },
+                        rec: { cpu: 55, gpu: 58, ram: 16, storage: 85, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 190,
+                        accent: 'from-amber-400 to-orange-600'
+                    },
+                    {
+                        id: 'eldenring',
+                        title: 'Elden Ring: Shadow of the Erdtree',
+                        genre: 'Souls-like RPG',
+                        year: '2024',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 38, ram: 12, storage: 60, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 55, gpu: 58, ram: 16, storage: 60, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 60,
+                        accent: 'from-yellow-500 to-amber-700'
+                    },
+                    {
+                        id: 'baldursgate3',
+                        title: "Baldur's Gate 3",
+                        genre: 'CRPG',
+                        year: '2023',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 38, ram: 8, storage: 150, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 72, gpu: 68, ram: 16, storage: 150, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 3060 / RX 6650 XT' },
+                        baseFps: 88,
+                        accent: 'from-purple-500 to-indigo-700'
+                    },
+                    {
+                        id: 'forza5',
+                        title: 'Forza Horizon 5',
+                        genre: 'Yarış / Açık Dünya',
+                        year: '2021',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1551360/capsule_231x87.jpg',
+                        min: { cpu: 35, gpu: 38, ram: 8, storage: 110, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 55, gpu: 58, ram: 16, storage: 110, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 98,
+                        accent: 'from-pink-500 to-orange-500'
+                    },
+                    {
+                        id: 'gowragnarok',
+                        title: 'God of War Ragnarök',
+                        genre: 'Aksiyon / Macera',
+                        year: '2024',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2322010/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 50, ram: 8, storage: 190, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1660 Super / RX 5600 XT' },
+                        rec: { cpu: 72, gpu: 68, ram: 16, storage: 190, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 3060 / RX 6650 XT' },
+                        baseFps: 82,
+                        accent: 'from-sky-500 to-indigo-700'
+                    },
+                    {
+                        id: 'ghosttsushima',
+                        title: "Ghost of Tsushima DIRECTOR'S CUT",
+                        genre: 'Aksiyon / Açık Dünya',
+                        year: '2024',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2215430/capsule_231x87.jpg',
+                        min: { cpu: 35, gpu: 38, ram: 8, storage: 75, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 55, gpu: 58, ram: 16, storage: 75, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 86,
+                        accent: 'from-rose-600 to-slate-800'
+                    },
+                    {
+                        id: 'alanwake2',
+                        title: 'Alan Wake 2',
+                        genre: 'Hayatta Kalma Korku',
+                        year: '2023',
+                        thumb: 'https://placehold.co/231x87/0f172a/e2e8f0?text=ALAN+WAKE+2',
+                        min: { cpu: 55, gpu: 58, ram: 16, storage: 90, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        rec: { cpu: 72, gpu: 76, ram: 16, storage: 90, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 4060 / RX 7600 XT' },
+                        baseFps: 58,
+                        accent: 'from-slate-600 to-zinc-900'
+                    },
+                    {
+                        id: 'helldivers2',
+                        title: 'HELLDIVERS 2',
+                        genre: 'Co-op Nişancı',
+                        year: '2024',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/553850/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 38, ram: 8, storage: 100, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 72, gpu: 58, ram: 16, storage: 100, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 76,
+                        accent: 'from-yellow-400 to-slate-800'
+                    },
+                    {
+                        id: 'palworld',
+                        title: 'Palworld',
+                        genre: 'Hayatta Kalma / Açık Dünya',
+                        year: '2024',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1623730/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 38, ram: 16, storage: 40, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 72, gpu: 58, ram: 32, storage: 40, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 85,
+                        accent: 'from-cyan-500 to-blue-700'
+                    },
+                    {
+                        id: 're4remake',
+                        title: 'Resident Evil 4 Remake',
+                        genre: 'Aksiyon / Korku',
+                        year: '2023',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2050650/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 38, ram: 8, storage: 65, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 55, gpu: 58, ram: 16, storage: 65, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 92,
+                        accent: 'from-red-700 to-stone-900'
+                    },
+                    {
+                        id: 'starfield',
+                        title: 'Starfield',
+                        genre: 'Bilim Kurgu RPG',
+                        year: '2023',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1716740/capsule_231x87.jpg',
+                        min: { cpu: 55, gpu: 58, ram: 16, storage: 125, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        rec: { cpu: 72, gpu: 76, ram: 16, storage: 125, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 4060 / RX 7600 XT' },
+                        baseFps: 68,
+                        accent: 'from-sky-500 to-blue-700'
+                    },
+                    {
+                        id: 'fortnite',
+                        title: 'Fortnite',
+                        genre: 'Battle Royale',
+                        year: '2024',
+                        thumb: 'https://placehold.co/231x87/1d4ed8/bae6fd?text=FORTNITE',
+                        min: { cpu: 35, gpu: 18, ram: 8, storage: 60, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'Intel UHD / Vega 8' },
+                        rec: { cpu: 55, gpu: 50, ram: 16, storage: 60, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'GTX 1660 Super / RX 5600 XT' },
+                        baseFps: 145,
+                        accent: 'from-blue-500 to-indigo-600'
+                    },
+                    {
+                        id: 'apex',
+                        title: 'Apex Legends',
+                        genre: 'Battle Royale FPS',
+                        year: '2019',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1172470/capsule_231x87.jpg',
+                        min: { cpu: 35, gpu: 30, ram: 8, storage: 75, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1050 Ti / RX 560' },
+                        rec: { cpu: 55, gpu: 50, ram: 16, storage: 75, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'GTX 1660 Super / RX 5600 XT' },
+                        baseFps: 135,
+                        accent: 'from-red-500 to-rose-700'
+                    },
+                    {
+                        id: 'warzone',
+                        title: 'Call of Duty: Warzone',
+                        genre: 'Battle Royale FPS',
+                        year: '2024',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1938090/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 38, ram: 8, storage: 125, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 72, gpu: 68, ram: 16, storage: 125, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 3060 / RX 6650 XT' },
+                        baseFps: 112,
+                        accent: 'from-emerald-600 to-slate-800'
+                    },
+                    {
+                        id: 'lol',
+                        title: 'League of Legends',
+                        genre: 'MOBA',
+                        year: '2024',
+                        thumb: 'https://placehold.co/231x87/0c4a6e/fde047?text=LEAGUE+OF+LEGENDS',
+                        min: { cpu: 35, gpu: 18, ram: 4, storage: 25, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'Intel UHD / Vega 8' },
+                        rec: { cpu: 35, gpu: 30, ram: 8, storage: 25, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1050 Ti / RX 560' },
+                        baseFps: 220,
+                        accent: 'from-sky-600 to-amber-500'
+                    },
+                    {
+                        id: 'minecraft',
+                        title: 'Minecraft (Shaders & Modlu)',
+                        genre: 'Sandbox / Hayatta Kalma',
+                        year: '2024',
+                        thumb: 'https://placehold.co/231x87/14532d/86efac?text=MINECRAFT',
+                        min: { cpu: 35, gpu: 18, ram: 4, storage: 10, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'Intel UHD / Vega 8' },
+                        rec: { cpu: 55, gpu: 50, ram: 16, storage: 10, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'GTX 1660 Super / RX 5600 XT' },
+                        baseFps: 160,
+                        accent: 'from-green-500 to-emerald-700'
+                    },
+                    {
+                        id: 'eafc25',
+                        title: 'EA SPORTS FC 25',
+                        genre: 'Spor / Futbol',
+                        year: '2024',
+                        thumb: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2669320/capsule_231x87.jpg',
+                        min: { cpu: 42, gpu: 38, ram: 8, storage: 100, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 55, gpu: 50, ram: 12, storage: 100, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'GTX 1660 Super / RX 5600 XT' },
+                        baseFps: 120,
+                        accent: 'from-lime-500 to-emerald-700'
+                    }
+                ];
+
+                // =========================================================================
+                // 3. DOM REFERANSLARI VE DURUM DEĞİŞKENLERİ
+                // =========================================================================
+                const gameSearchInput = document.getElementById('game-search-input');
+                const searchDropdown = document.getElementById('search-results-dropdown');
+                const searchSpinner = document.getElementById('search-spinner');
+                const selectedGameThumb = document.getElementById('selected-game-thumb');
+                const selectedGameTitle = document.getElementById('selected-game-title');
+                const selectedGameBadge = document.getElementById('selected-game-badge');
+                const selectedGameMeta = document.getElementById('selected-game-meta');
+                const activeApiLabel = document.getElementById('active-api-label');
+
+                const cpuSelect = document.getElementById('cpu-select');
+                const gpuSelect = document.getElementById('gpu-select');
+                const ramSelect = document.getElementById('ram-select');
+                const storageSelect = document.getElementById('storage-select');
+                const checkerForm = document.getElementById('checker-form');
+                const resultsPanel = document.getElementById('results-panel');
+                const rawApiSpecsBox = document.getElementById('raw-api-specs-box');
+                const rawMinText = document.getElementById('raw-min-text');
+                const rawRecText = document.getElementById('raw-rec-text');
+
+                const autoDetectBtn = document.getElementById('auto-detect-btn');
+                const detectBanner = document.getElementById('detect-banner');
+                const detectBannerText = document.getElementById('detect-banner-text');
+                const popularGamesGrid = document.getElementById('popular-games-grid');
+                const copyResultBtn = document.getElementById('copy-result-btn');
+                const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+                const mobileMenu = document.getElementById('mobile-menu');
+
+                // API Modal Referansları
+                const apiSettingsBtn = document.getElementById('api-settings-btn');
+                const apiModal = document.getElementById('api-modal');
+                const closeApiModalBtn = document.getElementById('close-api-modal-btn');
+                const rawgApiKeyInput = document.getElementById('rawg-api-key-input');
+                const saveApiKeyBtn = document.getElementById('save-api-key-btn');
+                const clearApiKeyBtn = document.getElementById('clear-api-key-btn');
+
+                let selectedGame = GAMES[0];
+                let lastResultSummary = '';
+                let searchDebounceTimer = null;
+                let rawgApiKey = localStorage.getItem('speccheck_rawg_key') || '';
+
+                function updateApiBadgeUI() {
+                    if (rawgApiKey) {
+                        activeApiLabel.textContent = 'Canlı Arama: RAWG.io Resmi API (500K+ Oyun)';
+                        activeApiLabel.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+                    } else {
+                        activeApiLabel.textContent = 'Canlı Arama: CheapShark API + 24 Doğrulanmış Oyun';
+                        activeApiLabel.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+                    }
+                }
+
+                // =========================================================================
+                // 4. YARDIMCI FONKSİYONLAR (Toast & Mobil Menü)
+                // =========================================================================
+                function showToast(message, type = 'info') {
+                    const container = document.getElementById('toast-container');
+                    const toast = document.createElement('div');
+                    const colors = {
+                        info: 'bg-slate-900/95 border-sky-500/40 text-sky-100',
+                        success: 'bg-slate-900/95 border-emerald-500/40 text-emerald-100',
+                        warn: 'bg-slate-900/95 border-amber-500/40 text-amber-100'
+                    };
+                    toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium flex items-center gap-2.5 animate-fade-up ${colors[type] || colors.info}`;
+                    toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : type === 'warn' ? 'bg-amber-400' : 'bg-sky-400'} shrink-0"></span><span>${message}</span>`;
+                    container.appendChild(toast);
+                    setTimeout(() => {
+                        toast.style.opacity = '0';
+                        toast.style.transition = 'opacity 0.3s ease';
+                        setTimeout(() => toast.remove(), 300);
+                    }, 3500);
+                }
+
+                mobileMenuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+
+                // =========================================================================
+                // 5. SEÇİM LİSTELERİNİ, SEÇİLİ OYUNU VE POPÜLER OYUN KARTLARINI DOLDURMA
+                // =========================================================================
+                function setSelectedGame(gameObj) {
+                    selectedGame = gameObj;
+                    selectedGameThumb.src = gameObj.thumb || 'https://placehold.co/96x54/0f172a/38bdf8?text=GAME';
+                    selectedGameTitle.textContent = gameObj.title;
+                    selectedGameMeta.textContent = `${gameObj.genre || 'PC Oyunu'} • ${gameObj.year || 'Güncel'}`;
+
+                    if (gameObj.source === 'rawg') {
+                        selectedGameBadge.textContent = 'RAWG Resmi API';
+                        selectedGameBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+                    } else if (gameObj.source === 'cheapshark') {
+                        selectedGameBadge.textContent = 'Canlı API • Akıllı Tahmin';
+                        selectedGameBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+                    } else {
+                        selectedGameBadge.textContent = 'Doğrulanmış Veritabanı';
+                        selectedGameBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/25';
+                    }
+                }
+
+                function populateDropdowns() {
+                    CPUS.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c.id;
+                        opt.textContent = `${c.name} — [${c.tier}]`;
+                        if (c.id === 'i5-12400') opt.selected = true;
+                        cpuSelect.appendChild(opt);
+                    });
+
+                    GPUS.forEach(g => {
+                        const opt = document.createElement('option');
+                        opt.value = g.id;
+                        opt.textContent = `${g.name} — [${g.tier}]`;
+                        if (g.id === 'rtx3060') opt.selected = true;
+                        gpuSelect.appendChild(opt);
+                    });
+
+                    setSelectedGame(GAMES[0]);
+                    updateApiBadgeUI();
+                }
+
+                // =========================================================================
+                // 5B. CANLI API ARAMA VE AKILLI GEREKSİNİM PARSER MOTORU
+                // =========================================================================
+                function parseRequirementText(text, fallbackSpec) {
+                    if (!text) return fallbackSpec;
+                    const lower = text.toLowerCase();
+
+                    // RAM Ayrıştırma
+                    let ram = fallbackSpec.ram;
+                    const ramMatch = lower.match(/(\d+)\s*gb\s*(ram|memory|bellek)/i) || lower.match(/memory:\s*(\d+)\s*gb/i);
+                    if (ramMatch) ram = Math.min(64, Math.max(4, parseInt(ramMatch[1], 10)));
+
+                    // Depolama Ayrıştırma
+                    let storage = fallbackSpec.storage;
+                    const storageMatch = lower.match(/(\d+)\s*gb\s*(available|free|hd|ssd|hdd|storage|space)/i) || lower.match(/storage:\s*(\d+)\s*gb/i);
+                    if (storageMatch) storage = Math.min(300, Math.max(10, parseInt(storageMatch[1], 10)));
+
+                    // GPU Ayrıştırma
+                    let gpu = fallbackSpec.gpu;
+                    let gpuLabel = fallbackSpec.gpuLabel;
+                    if (lower.includes('4080') || lower.includes('4090') || lower.includes('7900')) { gpu = 95; gpuLabel = 'RTX 4080 / RX 7900 XT'; }
+                    else if (lower.includes('4070') || lower.includes('3080') || lower.includes('7800') || lower.includes('6800')) { gpu = 85; gpuLabel = 'RTX 4070 / RX 7800 XT'; }
+                    else if (lower.includes('4060') || lower.includes('3070') || lower.includes('6700') || lower.includes('7600')) { gpu = 76; gpuLabel = 'RTX 4060 / RX 7600 XT'; }
+                    else if (lower.includes('3060') || lower.includes('2070') || lower.includes('2080') || lower.includes('6650')) { gpu = 68; gpuLabel = 'RTX 3060 / RX 6650 XT'; }
+                    else if (lower.includes('2060') || lower.includes('1080') || lower.includes('6600') || lower.includes('5700')) { gpu = 58; gpuLabel = 'RTX 2060 / RX 6600'; }
+                    else if (lower.includes('1660') || lower.includes('1070') || lower.includes('5600') || lower.includes('590')) { gpu = 50; gpuLabel = 'GTX 1660 Super / RX 5600 XT'; }
+                    else if (lower.includes('1650') || lower.includes('1060') || lower.includes('570') || lower.includes('580') || lower.includes('970')) { gpu = 38; gpuLabel = 'GTX 1650 / GTX 1060 / RX 570'; }
+                    else if (lower.includes('1050') || lower.includes('960') || lower.includes('750') || lower.includes('460') || lower.includes('560')) { gpu = 30; gpuLabel = 'GTX 1050 Ti / RX 560'; }
+                    else if (lower.includes('intel hd') || lower.includes('uhd') || lower.includes('integrated')) { gpu = 18; gpuLabel = 'Intel UHD / Dahili Grafik'; }
+
+                    // CPU Ayrıştırma
+                    let cpu = fallbackSpec.cpu;
+                    let cpuLabel = fallbackSpec.cpuLabel;
+                    if (lower.includes('i9') || lower.includes('ryzen 9')) { cpu = 94; cpuLabel = 'Core i9 / Ryzen 9'; }
+                    else if (lower.includes('i7-12') || lower.includes('i7-13') || lower.includes('7800x') || lower.includes('5800x')) { cpu = 85; cpuLabel = 'Core i7 (12. Nesil+) / Ryzen 7'; }
+                    else if (lower.includes('i5-12') || lower.includes('i7-10') || lower.includes('5600x') || lower.includes('3700x')) { cpu = 72; cpuLabel = 'i5-12400F / Ryzen 5 5600X'; }
+                    else if (lower.includes('i5-10') || lower.includes('i7-8') || lower.includes('i7-9') || lower.includes('3600')) { cpu = 55; cpuLabel = 'i5-10400F / Ryzen 5 3600'; }
+                    else if (lower.includes('i5-8') || lower.includes('i5-7') || lower.includes('i5-6') || lower.includes('2600') || lower.includes('1600')) { cpu = 42; cpuLabel = 'i5-8400 / Ryzen 5 2600'; }
+                    else if (lower.includes('i3') || lower.includes('ryzen 3') || lower.includes('dual core')) { cpu = 35; cpuLabel = 'i3-10100 / Ryzen 3 3100'; }
+
+                    return { cpu, gpu, ram, storage, cpuLabel, gpuLabel };
+                }
+
+                // CheapShark Canlı API Sonuçları İçin Akıllı Profil Oluşturucu
+                function buildEstimatedGameFromCheapShark(item) {
+                    const title = item.external || 'PC Oyunu';
+                    const lower = title.toLowerCase();
+                    const isHeavyAAA = /remake|remastered|2024|2025|2026|ultra|warhammer|assassin|call of duty|battlefield|far cry|resident evil|final fantasy|monster hunter|spider-man|last of us|silent hill|stalker|gta|red dead/i.test(lower);
+                    const isLightIndie = /pixel|2d|retro|classic|simulator|tycoon|card|chess|tetris|stardew|terraria|hollow knight|celeste|hades|vampire/i.test(lower);
+
+                    if (isHeavyAAA) {
+                        return {
+                            id: `cs-${item.gameID}`,
+                            title,
+                            genre: 'AAA PC Oyunu (Canlı API)',
+                            year: 'Steam',
+                            thumb: item.thumb,
+                            source: 'cheapshark',
+                            min: { cpu: 42, gpu: 50, ram: 16, storage: 85, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1660 Super / RX 5600 XT' },
+                            rec: { cpu: 72, gpu: 68, ram: 16, storage: 85, cpuLabel: 'i5-12400F / Ryzen 5 5600X', gpuLabel: 'RTX 3060 / RX 6650 XT' },
+                            baseFps: 76
+                        };
+                    }
+                    if (isLightIndie) {
+                        return {
+                            id: `cs-${item.gameID}`,
+                            title,
+                            genre: 'Bağımsız / Hafif PC Oyunu (Canlı API)',
+                            year: 'Steam',
+                            thumb: item.thumb,
+                            source: 'cheapshark',
+                            min: { cpu: 35, gpu: 18, ram: 4, storage: 15, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'Intel UHD / Vega 8' },
+                            rec: { cpu: 35, gpu: 30, ram: 8, storage: 15, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1050 Ti / RX 560' },
+                            baseFps: 180
+                        };
+                    }
+                    return {
+                        id: `cs-${item.gameID}`,
+                        title,
+                        genre: 'PC Oyunu (Canlı API)',
+                        year: 'Steam',
+                        thumb: item.thumb,
+                        source: 'cheapshark',
+                        min: { cpu: 35, gpu: 38, ram: 8, storage: 50, cpuLabel: 'i3-10100 / Ryzen 3 3100', gpuLabel: 'GTX 1650 / RX 570' },
+                        rec: { cpu: 55, gpu: 58, ram: 16, storage: 50, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' },
+                        baseFps: 95
+                    };
+                }
+
+                // RAWG.io Detay Çekme (Kullanıcı API Anahtarı Girdiyse)
+                async function selectRawgGame(rawgSummary) {
+                    searchSpinner.classList.remove('hidden');
+                    try {
+                        const res = await fetch(`https://api.rawg.io/api/games/${rawgSummary.id}?key=${encodeURIComponent(rawgApiKey)}`);
+                        if (!res.ok) throw new Error('RAWG detay alınamadı');
+                        const detail = await res.json();
+                        const pcPlatform = (detail.platforms || []).find(p => p.platform && p.platform.slug === 'pc');
+                        const reqs = pcPlatform?.requirements || {};
+
+                        const defaultMin = { cpu: 42, gpu: 38, ram: 8, storage: 50, cpuLabel: 'i5-8400 / Ryzen 5 2600', gpuLabel: 'GTX 1650 / RX 570' };
+                        const defaultRec = { cpu: 55, gpu: 58, ram: 16, storage: 50, cpuLabel: 'i5-10400F / Ryzen 5 3600', gpuLabel: 'RTX 2060 / RX 6600' };
+
+                        const gameObj = {
+                            id: `rawg-${detail.id}`,
+                            title: detail.name,
+                            genre: (detail.genres && detail.genres[0]?.name) ? detail.genres[0].name : 'PC Oyunu',
+                            year: detail.released ? detail.released.slice(0, 4) : 'Güncel',
+                            thumb: detail.background_image || rawgSummary.background_image,
+                            source: 'rawg',
+                            min: parseRequirementText(reqs.minimum, defaultMin),
+                            rec: parseRequirementText(reqs.recommended, defaultRec),
+                            rawMin: reqs.minimum || '',
+                            rawRec: reqs.recommended || '',
+                            baseFps: 85
+                        };
+
+                        setSelectedGame(gameObj);
+                        gameSearchInput.value = gameObj.title;
+                        searchDropdown.classList.add('hidden');
+                        runCompatibilityCheck();
+                    } catch (err) {
+                        showToast('RAWG detayları alınırken hata oluştu, tahmin profili kullanılıyor.', 'warn');
+                    } finally {
+                        searchSpinner.classList.add('hidden');
+                    }
+                }
+
+                // Canlı Arama Fonksiyonu (Yerel + CheapShark veya RAWG API)
+                async function performLiveSearch(query) {
+                    const q = query.trim();
+                    if (q.length < 2) {
+                        searchDropdown.classList.add('hidden');
+                        return;
+                    }
+
+                    searchSpinner.classList.remove('hidden');
+
+                    // 1. Yerel Doğrulanmış Veritabanında Ara
+                    const localMatches = GAMES.filter(g => g.title.toLowerCase().includes(q.toLowerCase())).slice(0, 5);
+                    let apiItems = [];
+
+                    try {
+                        if (rawgApiKey) {
+                            // RAWG.io Resmi API (500.000+ Oyun)
+                            const res = await fetch(`https://api.rawg.io/api/games?key=${encodeURIComponent(rawgApiKey)}&search=${encodeURIComponent(q)}&platforms=4&page_size=8`);
+                            if (res.ok) {
+                                const data = await res.json();
+                                apiItems = (data.results || []).map(item => ({
+                                    type: 'rawg',
+                                    title: item.name,
+                                    meta: `${item.released ? item.released.slice(0, 4) : 'PC'} • RAWG API`,
+                                    thumb: item.background_image,
+                                    raw: item
+                                }));
+                            }
+                        } else {
+                            // CheapShark Anahtarsız Canlı API (50.000+ Steam/PC Oyunu)
+                            const res = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(q)}&limit=10`);
+                            if (res.ok) {
+                                const data = await res.json();
+                                const localTitles = new Set(localMatches.map(l => l.title.toLowerCase()));
+                                apiItems = (data || [])
+                                    .filter(item => !localTitles.has((item.external || '').toLowerCase()))
+                                    .map(item => ({
+                                        type: 'cheapshark',
+                                        title: item.external,
+                                        meta: 'Steam / PC • Canlı API',
+                                        thumb: item.thumb,
+                                        raw: item
+                                    }));
+                            }
+                        }
+                    } catch (err) {
+                        console.warn('Canlı API arama hatası:', err);
+                    } finally {
+                        searchSpinner.classList.add('hidden');
+                    }
+
+                    renderSearchDropdown(localMatches, apiItems);
+                }
+
+                function renderSearchDropdown(localMatches, apiItems) {
+                    searchDropdown.innerHTML = '';
+
+                    if (localMatches.length === 0 && apiItems.length === 0) {
+                        searchDropdown.innerHTML = `
+                            <div class="p-4 text-center text-xs text-slate-400">
+                                Aradığınız oyun bulunamadı. Farklı bir anahtar kelime deneyin.
+                            </div>
+                        `;
+                        searchDropdown.classList.remove('hidden');
+                        return;
+                    }
+
+                    // Yerel Doğrulanmış Sonuçlar
+                    localMatches.forEach(game => {
+                        const row = document.createElement('button');
+                        row.type = 'button';
+                        row.className = 'w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-800/80 transition-colors text-left';
+                        row.innerHTML = `
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${game.thumb}" onerror="this.onerror=null;this.src='https://placehold.co/80x45/0f172a/38bdf8?text=PC';" alt="${game.title}" class="w-12 h-8 rounded-lg object-cover bg-slate-950 shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold text-white truncate">${game.title}</div>
+                                    <div class="text-[11px] text-slate-400 truncate">${game.genre} • ${game.year}</div>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/25 shrink-0">Doğrulanmış</span>
+                        `;
+                        row.addEventListener('click', () => {
+                            setSelectedGame(game);
+                            gameSearchInput.value = game.title;
+                            searchDropdown.classList.add('hidden');
+                            runCompatibilityCheck();
+                        });
+                        searchDropdown.appendChild(row);
+                    });
+
+                    // Canlı API Sonuçları
+                    apiItems.forEach(item => {
+                        const row = document.createElement('button');
+                        row.type = 'button';
+                        row.className = 'w-full px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-800/80 transition-colors text-left';
+                        const badgeHtml = item.type === 'rawg'
+                            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">RAWG API</span>`
+                            : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">Canlı API</span>`;
+
+                        row.innerHTML = `
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="${item.thumb || 'https://placehold.co/80x45/0f172a/38bdf8?text=API'}" onerror="this.onerror=null;this.src='https://placehold.co/80x45/0f172a/38bdf8?text=API';" alt="${item.title}" class="w-12 h-8 rounded-lg object-cover bg-slate-950 shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold text-white truncate">${item.title}</div>
+                                    <div class="text-[11px] text-slate-400 truncate">${item.meta}</div>
+                                </div>
+                            </div>
+                            ${badgeHtml}
+                        `;
+                        row.addEventListener('click', () => {
+                            if (item.type === 'rawg') {
+                                selectRawgGame(item.raw);
+                            } else {
+                                const estimatedGame = buildEstimatedGameFromCheapShark(item.raw);
+                                setSelectedGame(estimatedGame);
+                                gameSearchInput.value = estimatedGame.title;
+                                searchDropdown.classList.add('hidden');
+                                runCompatibilityCheck();
+                            }
+                        });
+                        searchDropdown.appendChild(row);
+                    });
+
+                    searchDropdown.classList.remove('hidden');
+                }
+
+                function renderPopularGames() {
+                    popularGamesGrid.innerHTML = '';
+                    GAMES.slice(0, 9).forEach(game => {
+                        const card = document.createElement('div');
+                        card.className = 'glass-card rounded-3xl p-5 flex flex-col justify-between hover:border-sky-500/40 transition-all group';
+                        card.innerHTML = `
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gradient-to-r ${game.accent} text-white shadow-sm">${game.genre}</span>
+                                    <span class="text-xs font-medium text-slate-500">${game.year}</span>
+                                </div>
+                                <h3 class="font-display text-lg font-bold text-white group-hover:text-sky-300 transition-colors">${game.title}</h3>
+                                <div class="mt-4 space-y-1.5 text-xs text-slate-400">
+                                    <div class="flex justify-between"><span class="text-slate-500">Min. GPU:</span><span class="text-slate-300 font-medium">${game.min.gpuLabel.split('/')[0]}</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-500">Önerilen RAM:</span><span class="text-slate-300 font-medium">${game.rec.ram} GB</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-500">Depolama:</span><span class="text-slate-300 font-medium">${game.min.storage} GB</span></div>
+                                </div>
+                            </div>
+                            <button type="button" data-select-game="${game.id}" class="select-popular-btn mt-5 w-full py-2.5 rounded-xl bg-slate-800/90 hover:bg-sky-500 hover:text-slate-950 text-sky-300 font-semibold text-xs transition-all">
+                                Sistemimle Test Et &rarr;
+                            </button>
+                        `;
+                        popularGamesGrid.appendChild(card);
+                    });
+
+                    // Kart butonlarına tıklama olayı
+                    document.querySelectorAll('.select-popular-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const gameId = btn.getAttribute('data-select-game');
+                            const found = GAMES.find(g => g.id === gameId);
+                            if (found) {
+                                setSelectedGame(found);
+                                gameSearchInput.value = found.title;
+                                document.getElementById('checker').scrollIntoView({ behavior: 'smooth' });
+                                runCompatibilityCheck();
+                            }
+                        });
+                    });
+                }
+
+                // =========================================================================
+                // 6. OTOMATİK TARAYICI DONANIM ALGILAMA (WebGL + Navigator API)
+                // =========================================================================
+                function autoDetectHardware() {
+                    let detectedGpuText = 'Algılanamadı';
+                    let matchedGpuId = 'gtx1660s';
+                    let matchedCpuId = 'i5-10400';
+                    let detectedRam = navigator.deviceMemory || 16;
+                    let cpuCores = navigator.hardwareConcurrency || 8;
+
+                    // WebGL üzerinden GPU renderer bilgisi okuma
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                        if (gl) {
+                            const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                            if (debugInfo) {
+                                detectedGpuText = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || 'Bilinmeyen GPU';
+                            }
+                        }
+                    } catch (err) {
+                        console.warn('WebGL algılama hatası:', err);
+                    }
+
+                    // GPU eşleştirme mantığı
+                    const lowerGpu = detectedGpuText.toLowerCase();
+                    if (lowerGpu.includes('4090') || lowerGpu.includes('5090')) matchedGpuId = 'rtx4090';
+                    else if (lowerGpu.includes('4080') || lowerGpu.includes('7900')) matchedGpuId = 'rtx4080';
+                    else if (lowerGpu.includes('4070') || lowerGpu.includes('7800') || lowerGpu.includes('3080')) matchedGpuId = 'rtx4070';
+                    else if (lowerGpu.includes('4060') || lowerGpu.includes('7600') || lowerGpu.includes('3070')) matchedGpuId = 'rtx4060';
+                    else if (lowerGpu.includes('3060') || lowerGpu.includes('6650') || lowerGpu.includes('6700')) matchedGpuId = 'rtx3060';
+                    else if (lowerGpu.includes('2060') || lowerGpu.includes('6600') || lowerGpu.includes('3050')) matchedGpuId = 'rtx2060';
+                    else if (lowerGpu.includes('1660') || lowerGpu.includes('5600')) matchedGpuId = 'gtx1660s';
+                    else if (lowerGpu.includes('1650') || lowerGpu.includes('570') || lowerGpu.includes('580')) matchedGpuId = 'gtx1650';
+                    else if (lowerGpu.includes('1050') || lowerGpu.includes('560')) matchedGpuId = 'gtx1050ti';
+                    else if (lowerGpu.includes('intel') || lowerGpu.includes('uhd') || lowerGpu.includes('iris') || lowerGpu.includes('apple')) matchedGpuId = 'igpu';
+
+                    // CPU çekirdek sayısına göre tahmini katman
+                    if (cpuCores >= 20) matchedCpuId = 'i9-14900';
+                    else if (cpuCores >= 16) matchedCpuId = 'i7-13700';
+                    else if (cpuCores >= 12) matchedCpuId = 'i5-12400';
+                    else if (cpuCores >= 8) matchedCpuId = 'i5-10400';
+                    else if (cpuCores >= 6) matchedCpuId = 'i5-8400';
+                    else matchedCpuId = 'i3-10100';
+
+                    // RAM eşleştirme (Tarayıcılar gizlilik nedeniyle en fazla 8GB döndürebilir)
+                    let ramVal = '16';
+                    if (detectedRam <= 4) ramVal = '4';
+                    else if (detectedRam <= 8) ramVal = '16'; // Modern sistemlerde 8GB sınırı nedeniyle 16 önerilir
+                    else ramVal = '16';
+
+                    cpuSelect.value = matchedCpuId;
+                    gpuSelect.value = matchedGpuId;
+                    ramSelect.value = ramVal;
+
+                    detectBanner.classList.remove('hidden');
+                    detectBannerText.innerHTML = `
+                        <strong class="text-white">Tarayıcı Taraması Tamamlandı:</strong> 
+                        Algılanan Grafik Birimi: <span class="text-sky-300 font-semibold">${detectedGpuText}</span> • 
+                        Mantıksal İşlemci Çekirdeği: <span class="text-sky-300 font-semibold">${cpuCores}</span>. 
+                        En yakın donanım profilleri seçildi; dilerseniz listeden hassas düzeltme yapabilirsiniz.
+                    `;
+
+                    showToast('Sistem donanımı başarıyla algılandı!', 'success');
+                }
+
+                // =========================================================================
+                // 7. UYUMLULUK VE FPS HESAPLAMA MOTORU
+                // =========================================================================
+                function evaluateComponent(userVal, minVal, recVal) {
+                    if (userVal >= recVal) return { status: 'recommended', label: 'Önerilen Üzeri', pct: 100, color: 'emerald' };
+                    if (userVal >= minVal) {
+                        const ratio = recVal === minVal ? 80 : 60 + Math.round(((userVal - minVal) / (recVal - minVal)) * 35);
+                        return { status: 'minimum', label: 'Minimum Karşılar', pct: ratio, color: 'amber' };
+                    }
+                    const lowRatio = Math.max(15, Math.round((userVal / minVal) * 55));
+                    return { status: 'fail', label: 'Yetersiz', pct: lowRatio, color: 'rose' };
+                }
+
+                function runCompatibilityCheck() {
+                    const game = selectedGame;
+                    const cpu = CPUS.find(c => c.id === cpuSelect.value);
+                    const gpu = GPUS.find(g => g.id === gpuSelect.value);
+                    const ram = parseInt(ramSelect.value, 10);
+                    const storage = parseInt(storageSelect.value, 10);
+
+                    if (!game || !cpu || !gpu) return;
+
+                    const cpuEval = evaluateComponent(cpu.score, game.min.cpu, game.rec.cpu);
+                    const gpuEval = evaluateComponent(gpu.score, game.min.gpu, game.rec.gpu);
+                    const ramEval = evaluateComponent(ram, game.min.ram, game.rec.ram);
+                    const storageEval = evaluateComponent(storage, game.min.storage, game.rec.storage);
+
+                    const evals = [cpuEval, gpuEval, ramEval, storageEval];
+                    const hasFail = evals.some(e => e.status === 'fail');
+                    const allRecommended = evals.every(e => e.status === 'recommended');
+
+                    // Ağırlıklı Genel Skor (GPU %45, CPU %30, RAM %15, Depolama %10)
+                    const overallScore = Math.round(
+                        gpuEval.pct * 0.45 +
+                        cpuEval.pct * 0.30 +
+                        ramEval.pct * 0.15 +
+                        storageEval.pct * 0.10
+                    );
+
+                    // Tahmini FPS Hesabı
+                    const gpuFactor = gpu.score / game.rec.gpu;
+                    const cpuFactor = Math.min(1.15, cpu.score / game.rec.cpu);
+                    const ramPenalty = ram < game.min.ram ? 0.65 : 1;
+                    const perfMultiplier = (gpuFactor * 0.72 + cpuFactor * 0.28) * ramPenalty;
+
+                    const fps1080Med = Math.max(15, Math.min(360, Math.round(game.baseFps * perfMultiplier * 1.25)));
+                    const fps1080High = Math.max(12, Math.min(300, Math.round(game.baseFps * perfMultiplier * 0.92)));
+                    const fps1440High = Math.max(10, Math.min(240, Math.round(game.baseFps * perfMultiplier * 0.64)));
+
+                    // Sonuç Panelini Göster
+                    resultsPanel.classList.remove('hidden');
+
+                    // Dairesel Skor Animasyonu
+                    const ring = document.getElementById('score-ring');
+                    const circumference = 263.89;
+                    const offset = circumference - (overallScore / 100) * circumference;
+                    ring.style.strokeDashoffset = offset;
+                    document.getElementById('score-value').textContent = `${overallScore}%`;
+
+                    // Genel Karar Kartı Stili
+                    const verdictCard = document.getElementById('verdict-card');
+                    const verdictBadge = document.getElementById('verdict-badge');
+                    const verdictTitle = document.getElementById('verdict-title');
+                    const verdictDesc = document.getElementById('verdict-desc');
+
+                    if (allRecommended) {
+                        ring.style.stroke = '#10b981';
+                        verdictCard.className = 'rounded-3xl p-6 sm:p-8 border bg-emerald-500/10 border-emerald-500/30 flex flex-col lg:flex-row items-center justify-between gap-6';
+                        verdictBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-emerald-500/20 text-emerald-300';
+                        verdictBadge.textContent = 'Mükemmel Uyum • Önerilen';
+                        verdictTitle.textContent = `${game.title} Akıcı Çalışır!`;
+                        verdictDesc.textContent = 'Bilgisayarınız oyunun önerilen sistem gereksinimlerini rahatlıkla karşılıyor. Yüksek grafik ayarlarında akıcı bir deneyim yaşayabilirsiniz.';
+                    } else if (!hasFail) {
+                        ring.style.stroke = '#f59e0b';
+                        verdictCard.className = 'rounded-3xl p-6 sm:p-8 border bg-amber-500/10 border-amber-500/30 flex flex-col lg:flex-row items-center justify-between gap-6';
+                        verdictBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-amber-500/20 text-amber-300';
+                        verdictBadge.textContent = 'Oynanabilir • Minimum';
+                        verdictTitle.textContent = `${game.title} Orta/Düşük Ayarlarda Çalışır`;
+                        verdictDesc.textContent = 'Sisteminiz minimum gereksinimleri karşılıyor. DLSS/FSR açarak ve gölge ayarlarını düşürerek çok daha akıcı FPS değerlerine ulaşabilirsiniz.';
+                    } else {
+                        ring.style.stroke = '#f43f5e';
+                        verdictCard.className = 'rounded-3xl p-6 sm:p-8 border bg-rose-500/10 border-rose-500/30 flex flex-col lg:flex-row items-center justify-between gap-6';
+                        verdictBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-rose-500/20 text-rose-300';
+                        verdictBadge.textContent = 'Yükseltme Gerekli';
+                        verdictTitle.textContent = `Bazı Bileşenler ${game.title} İçin Yetersiz`;
+                        verdictDesc.textContent = 'Aşağıdaki analizde kırmızı ile işaretlenen bileşenler minimum gereksinimlerin altında kalıyor. Akıcı oyun deneyimi için donanım yükseltmesi önerilir.';
+                    }
+
+                    // FPS Değerlerini Güncelle
+                    document.getElementById('fps-1080-med').textContent = `${fps1080Med}`;
+                    document.getElementById('fps-1080-high').textContent = `${fps1080High}`;
+                    document.getElementById('fps-1440-high').textContent = `${fps1440High}`;
+                    document.getElementById('contextual-game-name').textContent = game.title;
+
+                    // Bileşen Kartlarını Oluştur
+                    const breakdownEl = document.getElementById('component-breakdown');
+                    const items = [
+                        { title: 'İşlemci (CPU)', user: cpu.name, min: game.min.cpuLabel, rec: game.rec.cpuLabel, eval: cpuEval },
+                        { title: 'Ekran Kartı (GPU)', user: gpu.name, min: game.min.gpuLabel, rec: game.rec.gpuLabel, eval: gpuEval },
+                        { title: 'Bellek (RAM)', user: `${ram} GB RAM`, min: `${game.min.ram} GB RAM`, rec: `${game.rec.ram} GB RAM`, eval: ramEval },
+                        { title: 'Depolama Alanı', user: `${storage} GB Boş Alan`, min: `${game.min.storage} GB`, rec: `${game.rec.storage} GB SSD`, eval: storageEval }
+                    ];
+
+                    const badgeColors = {
+                        emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                        amber: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                        rose: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                    };
+                    const barColors = {
+                        emerald: 'bg-emerald-500',
+                        amber: 'bg-amber-500',
+                        rose: 'bg-rose-500'
+                    };
+
+                    breakdownEl.innerHTML = items.map(item => `
+                        <div class="p-4 sm:p-5 rounded-2xl bg-dark-950/70 border border-slate-800/90 flex flex-col justify-between gap-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-bold text-white">${item.title}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeColors[item.eval.color]}">${item.eval.label}</span>
+                            </div>
+                            <div class="text-xs text-slate-300 font-medium">
+                                Senin Sistemin: <span class="text-sky-300">${item.user}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full rounded-full ${barColors[item.eval.color]} transition-all duration-700" style="width: ${item.eval.pct}%"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-400 pt-1">
+                                <div><span class="text-slate-500 block">Minimum:</span>${item.min}</div>
+                                <div><span class="text-slate-500 block">Önerilen:</span>${item.rec}</div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    // Panoya Kopyalama Metni
+                    lastResultSummary = `SpecCheck TR Test Sonucu | Oyun: ${game.title} | Uyumluluk: %${overallScore} | Sistem: ${cpu.name}, ${gpu.name}, ${ram}GB RAM | Tahmini 1080p Yüksek: ~${fps1080High} FPS`;
+
+                    // RAWG API'den resmi metin geldiyse göster
+                    if (game.rawMin || game.rawRec) {
+                        rawMinText.textContent = game.rawMin || 'Belirtilmemiş';
+                        rawRecText.textContent = game.rawRec || 'Belirtilmemiş';
+                        rawApiSpecsBox.classList.remove('hidden');
+                    } else {
+                        rawApiSpecsBox.classList.add('hidden');
+                    }
+
+                    // Sonuca yumuşak kaydırma
+                    resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                // =========================================================================
+                // 8. OLAY DİNLEYİCİLERİ
+                // =========================================================================
+                checkerForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    runCompatibilityCheck();
+                });
+
+                // Canlı Arama Input (Debounce ile)
+                gameSearchInput.addEventListener('input', (e) => {
+                    clearTimeout(searchDebounceTimer);
+                    searchDebounceTimer = setTimeout(() => {
+                        performLiveSearch(e.target.value);
+                    }, 350);
+                });
+
+                gameSearchInput.addEventListener('focus', () => {
+                    if (gameSearchInput.value.trim().length >= 2) {
+                        performLiveSearch(gameSearchInput.value);
+                    }
+                });
+
+                // Dışarı tıklayınca arama listesini kapat
+                document.addEventListener('click', (e) => {
+                    if (!gameSearchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+                        searchDropdown.classList.add('hidden');
+                    }
+                });
+
+                // API Ayarları Modalı Kontrolleri
+                apiSettingsBtn.addEventListener('click', () => {
+                    rawgApiKeyInput.value = rawgApiKey;
+                    apiModal.classList.remove('hidden');
+                });
+
+                closeApiModalBtn.addEventListener('click', () => {
+                    apiModal.classList.add('hidden');
+                });
+
+                apiModal.addEventListener('click', (e) => {
+                    if (e.target === apiModal) apiModal.classList.add('hidden');
+                });
+
+                saveApiKeyBtn.addEventListener('click', () => {
+                    rawgApiKey = rawgApiKeyInput.value.trim();
+                    if (rawgApiKey) {
+                        localStorage.setItem('speccheck_rawg_key', rawgApiKey);
+                        showToast('RAWG.io API anahtarı kaydedildi! 500K+ oyun aktif.', 'success');
+                    } else {
+                        localStorage.removeItem('speccheck_rawg_key');
+                        showToast('Anahtarsız CheapShark Canlı API moduna geçildi.', 'info');
+                    }
+                    updateApiBadgeUI();
+                    apiModal.classList.add('hidden');
+                });
+
+                clearApiKeyBtn.addEventListener('click', () => {
+                    rawgApiKey = '';
+                    rawgApiKeyInput.value = '';
+                    localStorage.removeItem('speccheck_rawg_key');
+                    updateApiBadgeUI();
+                    showToast('API anahtarı temizlendi.', 'info');
+                    apiModal.classList.add('hidden');
+                });
+
+                autoDetectBtn.addEventListener('click', autoDetectHardware);
+
+                // Hızlı Oyun Butonları
+                document.querySelectorAll('.quick-game-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const found = GAMES.find(g => g.id === btn.getAttribute('data-quick-game'));
+                        if (found) {
+                            setSelectedGame(found);
+                            gameSearchInput.value = found.title;
+                            runCompatibilityCheck();
+                        }
+                    });
+                });
+
+                // Hazır PC Profilleri
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const type = btn.getAttribute('data-preset');
+                        if (type === 'low') {
+                            cpuSelect.value = 'i3-10100';
+                            gpuSelect.value = 'gtx1050ti';
+                            ramSelect.value = '8';
+                            storageSelect.value = '60';
+                        } else if (type === 'mid') {
+                            cpuSelect.value = 'i5-12400';
+                            gpuSelect.value = 'rtx3060';
+                            ramSelect.value = '16';
+                            storageSelect.value = '150';
+                        } else if (type === 'high') {
+                            cpuSelect.value = 'i7-13700';
+                            gpuSelect.value = 'rtx4080';
+                            ramSelect.value = '32';
+                            storageSelect.value = '250';
+                        }
+                        showToast('Hazır PC profili uygulandı.', 'info');
+                        runCompatibilityCheck();
+                    });
+                });
+
+                // Sonucu Panoya Kopyala (document.execCommand ile güvenli iFrame desteği)
+                copyResultBtn.addEventListener('click', () => {
+                    if (!lastResultSummary) return;
+                    const textarea = document.createElement('textarea');
+                    textarea.value = lastResultSummary;
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('Test sonucu panoya kopyalandı!', 'success');
+                    } catch (err) {
+                        showToast('Kopyalama sırasında bir hata oluştu.', 'warn');
+                    } finally {
+                        document.body.removeChild(textarea);
+                    }
+                });
+
+                // Başlatma
+                populateDropdowns();
+                renderPopularGames();
+
+            } catch (error) {
+                console.error('Uygulama başlatılırken hata oluştu:', error);
+            }
+        });
+    </script>
+</body>
+</html>
